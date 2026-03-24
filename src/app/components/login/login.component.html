@@ -1,0 +1,65 @@
+<header class="app-header">
+  <div class="app-header__center">
+    <h1 class="app-header__title">Issue Tracking System</h1>
+  </div>
+</header>
+
+<main class="page-content">
+
+  <div class="login-container w-50 mx-auto mt-5 p-4 border rounded"> 
+
+     <h2 class="text-center">Login</h2>
+
+     <br>
+
+    <form #loginForm="ngForm" (ngSubmit)="onLogin(loginForm)">
+
+      <div class="form-group">     
+
+         <label>Email</label>     
+
+         <input type="email" name="email" ngModel required class="form-control">     
+
+         <div class="text-danger" *ngIf="loginForm.submitted && loginForm.controls['email']?.errors?.['required']">      
+
+            Email is required      
+
+          </div>   
+          <div class="text-danger" *ngIf="loginForm.submitted && loginForm.controls['email']?.errors?.['email']">      
+  
+              Please enter a valid email address
+          </div>
+      </div>
+         <br>
+
+      <div class="form-group mt-3">      
+
+        <label>Password</label>      
+
+        <input type="password" name="password" ngModel required class="form-control">      
+
+        <div class="text-danger" *ngIf="loginForm.submitted && loginForm.controls['password']?.errors?.['required']">        
+
+          Password is required      
+
+        </div>   
+        <div class="text-danger" *ngIf="loginForm.submitted && loginForm.controls['password']?.errors?.['minlength']">        
+  
+            Password must be at least 6 characters long
+          </div>
+        
+
+      </div>
+
+      <br><br>
+
+      <button type="submit" class="btn btn-primary mt-3 me-4" [disabled]="loginForm.invalid">Login</button>
+
+      
+
+      <button type="button" class="btn btn-primary mt-3" (click)="router.navigate(['/signup'])">Sign Up</button>
+
+    </form>
+
+  </div>
+</main>

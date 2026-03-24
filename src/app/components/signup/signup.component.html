@@ -1,0 +1,69 @@
+<header class="app-header">
+  <div class="app-header__center">
+    <h1 class="app-header__title">Issue Tracking System</h1>
+  </div>
+</header>
+<br>
+<main class="page-content">
+  <div class="container w-50">
+    <h2 class="text-center">Sign Up</h2>
+
+    <form [formGroup]="signupForm" (ngSubmit)="onSignUp()">
+      <div class="mb-3">
+        <label for="name" class="form-label">Name</label>
+        <input type="text" id="name" class="form-control" formControlName="name" required>
+        <div class="text-danger" *ngIf="signupForm.get('name')?.touched && signupForm.get('name')?.errors?.['required']">
+          Name is required
+        </div>
+        <div class="text-danger" *ngIf="signupForm.get('name')?.touched && signupForm.get('name')?.errors?.['minlength']">
+          Name must be at least 3 characters long
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" id="email" class="form-control" formControlName="email" required>
+        <div class="text-danger" *ngIf="signupForm.get('email')?.touched && signupForm.get('email')?.errors?.['required']">
+          Email is required
+        </div>
+        <div class="text-danger" *ngIf="signupForm.get('email')?.touched && signupForm.get('email')?.errors?.['email']">
+          Please enter a valid email address
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" id="password" class="form-control" formControlName="password" required>
+        <div class="text-danger" *ngIf="signupForm.get('password')?.touched && signupForm.get('password')?.errors?.['required']">
+          Password is required
+        </div>
+        <div class="text-danger" *ngIf="signupForm.get('password')?.touched && signupForm.get('password')?.errors?.['minlength']">
+          Password must be at least 6 characters long
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="profile" class="form-label">Profile</label>
+        <input type="text" id="profile" class="form-control" formControlName="profile" required>
+        <div class="text-danger" *ngIf="signupForm.get('profile')?.touched && signupForm.get('profile')?.errors?.['required']">
+          Profile is required
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="role" class="form-label">Role</label>
+        <select id="role" class="form-control" formControlName="role" required>
+          <option value="" disabled>Select your role</option>
+          <option value="PROJECT_OWNER">Project_Owner</option>
+          <option value="ASSIGNEE">Assignee</option>
+        </select>
+        <div class="text-danger" *ngIf="signupForm.get('role')?.touched && signupForm.get('role')?.errors?.['required']">
+          Role is required
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="signupForm.invalid">Sign Up</button>
+      
+    </form>
+  </div>
+</main>

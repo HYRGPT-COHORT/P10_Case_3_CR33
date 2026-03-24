@@ -1,0 +1,137 @@
+<div class="form-container">
+  <div class="form-wrapper">
+    <h2 class="form-title">Create New Project</h2>
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <span class="error-icon">⚠️</span>
+      <span>{{ errorMessage }}</span>
+    </div>
+    <form [formGroup]="projectForm" (ngSubmit)="onSubmit()" class="project-form">
+      <!-- Project Name Field -->
+      <div class="form-group">
+        <label for="projectName" class="form-label">
+          Project Name <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          id="projectName"
+          formControlName="projectName"
+          class="form-control"
+          [class.input-error]="hasError('projectName', 'required') || hasError('projectName', 'maxlength') || hasError('projectName', 'invalidProjectName')"
+          placeholder="Enter project name"
+          maxlength="150"
+        />
+        <!-- Validation Messages -->
+        <div class="error-messages">
+          <small *ngIf="hasError('projectName', 'required')" class="error-text">
+            Project name is required
+          </small>
+          <small *ngIf="hasError('projectName', 'maxlength')" class="error-text">
+            Project name cannot exceed 150 characters
+          </small>
+          <small *ngIf="hasError('projectName', 'invalidProjectName')" class="error-text">
+            Only alphanumeric characters and special characters (-, /, |, .) are allowed
+          </small>
+        </div>
+        <!-- Character Counter -->
+        <small class="char-counter">
+          {{ projectName?.value?.length || 0 }} / 150
+        </small>
+      </div>
+      <!-- Project Description Field -->
+      <div class="form-group">
+        <label for="projectOwner" class="form-label">
+          Project Owner <span class="required-field">*</span>
+        </label>
+        <select
+          id="projectOwner"
+          formControlName="projectOwner"
+          class="form-select"
+          [disabled]="true"
+          style="background-color: #f5f5f5; cursor: not-allowed;"
+  >
+          <option value="">Select Project Owner</option>
+          <option
+            *ngFor="let owner of projectOwners"
+              [value]="owner.userId">{{ owner.name }}
+          </option>
+        </select>
+      </div>
+
+        <!-- Validation Messages -->
+        <div class="error-messages">
+          <small *ngIf="hasError('projectOwner', 'required')" class="error-text">
+            Project owner is required
+          </small>
+        </div>
+      
+      <!-- Date Fields Row -->
+      <div class="form-row">
+      <!-- Project Start Date -->
+        <div class="form-group form-group-half">
+          <label for="startDate" class="form-label">
+            Start Date <span class="required">*</span>
+          </label>
+          <input
+            type="date"
+            id="startDate"
+            formControlName="startDate"
+            class="form-control"
+            [class.input-error]="hasError('startDate', 'required')"
+          />
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('startDate', 'required')" class="error-text">
+              Start date is required
+            </small>
+          </div>
+        </div>
+        <!-- Project End Date -->
+        <div class="form-group form-group-half">
+          <label for="endDate" class="form-label">
+            End Date <span class="required">*</span>
+          </label>
+          <input
+            type="date"
+            id="endDate"
+            formControlName="endDate"
+            class="form-control"
+            [class.input-error]="hasError('endDate', 'required') || hasDateRangeError()"
+          />
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('endDate', 'required')" class="error-text">
+              End date is required
+            </small>
+            <small *ngIf="hasDateRangeError()" class="error-text">
+              End date must be greater than or equal to start date
+            </small>
+          </div>
+        </div>
+      </div>
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="onReset()"
+          [disabled]="isSubmitting"
+        >
+          Reset
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="!projectForm.valid || isSubmitting"
+        >
+          <span *ngIf="!isSubmitting">Create Project</span>
+          <span *ngIf="isSubmitting" class="loading-text">
+            <span class="spinner"></span>
+            Creating...
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+

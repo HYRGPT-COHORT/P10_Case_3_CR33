@@ -1,0 +1,272 @@
+<div class="dashboard-container">
+  <aside class="sidebar">
+    <!-- Profile Section -->
+    <div class="profile-section">
+    <div class="profile-avatar">
+    <img
+      *ngIf="currentUser?.profile; else initials"
+      class="avatar-img"
+      [src]="currentUser.profile"
+      alt="Profile avatar"
+      
+    />
+      <ng-template #initials>
+      <div class="avatar-circle">{{ getCurrentUserInitials() }}</div>
+    </ng-template>
+    </div>
+
+
+      <div class="profile-info">
+        <h3 class="profile-name">{{ currentUser?.name || 'User' }}</h3>
+        <p class="profile-email">{{ currentUser?.email || 'user@example.com' }}</p>
+      </div>
+      <div class="profile-stats">
+        <div class="stat-item">
+          <div class="stat-number">{{ assignedIssuesCount }}</div>
+          <div class="stat-label">Assigned Issues</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logout Button -->
+    <div class="sidebar-footer">
+      <button class="btn-logout" (click)="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <!-- Header -->
+    <header class="dashboard-header">
+      <div class="header-left">
+        <div class="search-container">
+          <i class="fas fa-search search-icon"></i>
+          <input 
+            type="text" 
+            class="search-input" 
+            placeholder="Search issues by summary or description..."
+            [(ngModel)]="searchText"
+            (input)="onSearch()"
+          />
+          <button 
+            *ngIf="searchText" 
+            class="clear-search-btn" 
+            (click)="clearSearch()"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div class="header-right">
+        <h1 class="app-title">Issue Tracking System</h1>
+      </div>
+    </header>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p>Loading your issues...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="errorMessage && !isLoading" class="alert alert-danger">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+
+    <!-- Kanban Board -->
+    <div *ngIf="!isLoading && !errorMessage" class="kanban-board">
+      <!-- TO-DO Column -->
+      <div class="kanban-column">
+        <div class="column-header todo-header">
+          <h3>
+            <i class="fas fa-circle"></i>
+            TO-DO
+          </h3>
+          <span class="issue-count">{{ todoIssues.length }}</span>
+        </div>
+        <div class="column-body">
+          <div 
+            *ngFor="let issue of todoIssues" 
+            class="issue-card"
+            (click)="viewIssueDetails(issue.id)"
+          >
+            <div class="issue-header">
+              <span class="issue-id">#{{ issue.id }}</span>
+              <span class="issue-priority" [ngClass]="getPriorityClass(issue.priority)">
+                {{ getPriorityIcon(issue.priority) }} {{ issue.priority }}
+              </span>
+            </div>
+            <h4 class="issue-title">{{ issue.summary }}</h4>
+            <p class="issue-description">
+              {{ issue.description || 'No description' }}
+            </p>
+            <div class="issue-footer">
+              <div class="issue-meta">
+                <i class="far fa-calendar"></i>
+                <span>{{ formatDate(issue.createdOn) }}</span>
+              </div>
+              <div class="assignee-info">
+                <div class="assignee-avatar">
+                  {{ getUserInitials(issue.assignee) }}
+                </div>
+                <span class="assignee-name">
+                  {{ getUserById(issue.assignee)?.name || 'Unassigned' }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="todoIssues.length === 0" class="empty-column">
+            <i class="fas fa-inbox"></i>
+            <p>No issues in TO-DO</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEVELOPMENT Column -->
+      <div class="kanban-column">
+        <div class="column-header development-header">
+          <h3>
+            <i class="fas fa-code"></i>
+            Development
+          </h3>
+          <span class="issue-count">{{ developmentIssues.length }}</span>
+        </div>
+        <div class="column-body">
+          <div 
+            *ngFor="let issue of developmentIssues" 
+            class="issue-card"
+            (click)="viewIssueDetails(issue.id)"
+          >
+            <div class="issue-header">
+              <span class="issue-id">#{{ issue.id }}</span>
+              <span class="issue-priority" [ngClass]="getPriorityClass(issue.priority)">
+                {{ getPriorityIcon(issue.priority) }} {{ issue.priority }}
+              </span>
+            </div>
+            <h4 class="issue-title">{{ issue.summary }}</h4>
+            <p class="issue-description">
+              {{ issue.description || 'No description' }}
+            </p>
+            <div class="issue-footer">
+              <div class="issue-meta">
+                <i class="far fa-calendar"></i>
+                <span>{{ formatDate(issue.createdOn) }}</span>
+              </div>
+              <div class="assignee-info">
+                <div class="assignee-avatar">
+                  {{ getUserInitials(issue.assignee) }}
+                </div>
+                <span class="assignee-name">
+                  {{ getUserById(issue.assignee)?.name || 'Unassigned' }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="developmentIssues.length === 0" class="empty-column">
+            <i class="fas fa-inbox"></i>
+            <p>No issues in Development</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TESTING Column -->
+      <div class="kanban-column">
+        <div class="column-header testing-header">
+          <h3>
+            <i class="fas fa-flask"></i>
+            Testing
+          </h3>
+          <span class="issue-count">{{ testingIssues.length }}</span>
+        </div>
+        <div class="column-body">
+          <div 
+            *ngFor="let issue of testingIssues" 
+            class="issue-card"
+            (click)="viewIssueDetails(issue.id)"
+          >
+            <div class="issue-header">
+              <span class="issue-id">#{{ issue.id }}</span>
+              <span class="issue-priority" [ngClass]="getPriorityClass(issue.priority)">
+                {{ getPriorityIcon(issue.priority) }} {{ issue.priority }}
+              </span>
+            </div>
+            <h4 class="issue-title">{{ issue.summary }}</h4>
+            <p class="issue-description">
+              {{ issue.description || 'No description' }}
+            </p>
+            <div class="issue-footer">
+              <div class="issue-meta">
+                <i class="far fa-calendar"></i>
+                <span>{{ formatDate(issue.createdOn) }}</span>
+              </div>
+              <div class="assignee-info">
+                <div class="assignee-avatar">
+                  {{ getUserInitials(issue.assignee) }}
+                </div>
+                <span class="assignee-name">
+                  {{ getUserById(issue.assignee)?.name || 'Unassigned' }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="testingIssues.length === 0" class="empty-column">
+            <i class="fas fa-inbox"></i>
+            <p>No issues in Testing</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPLETED Column -->
+      <div class="kanban-column">
+        <div class="column-header completed-header">
+          <h3>
+            <i class="fas fa-check-circle"></i>
+            Completed
+          </h3>
+          <span class="issue-count">{{ completedIssues.length }}</span>
+        </div>
+        <div class="column-body">
+          <div 
+            *ngFor="let issue of completedIssues" 
+            class="issue-card"
+            (click)="viewIssueDetails(issue.id)"
+          >
+            <div class="issue-header">
+              <span class="issue-id">#{{ issue.id }}</span>
+              <span class="issue-priority" [ngClass]="getPriorityClass(issue.priority)">
+                {{ getPriorityIcon(issue.priority) }} {{ issue.priority }}
+              </span>
+            </div>
+            <h4 class="issue-title">{{ issue.summary }}</h4>
+            <p class="issue-description">
+              {{ issue.description || 'No description' }}
+            </p>
+            <div class="issue-footer">
+              <div class="issue-meta">
+                <i class="far fa-calendar"></i>
+                <span>{{ formatDate(issue.createdOn) }}</span>
+              </div>
+              <div class="assignee-info">
+                <div class="assignee-avatar">
+                  {{ getUserInitials(issue.assignee) }}
+                </div>
+                <span class="assignee-name">
+                  {{ getUserById(issue.assignee)?.name || 'Unassigned' }}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div *ngIf="completedIssues.length === 0" class="empty-column">
+            <i class="fas fa-inbox"></i>
+            <p>No completed issues</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,456 @@
+<div class="dashboard-container">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <h3 class="app-title">
+        <i class="fas fa-clipboard-list me-2"></i>
+        Issue Tracking System
+      </h3>
+    </div>
+
+    <div class="header-center">
+      <div class="input-group"  *ngIf="section === 'dashboard'">
+        <i class="fas fa-search search-icon"></i>
+        <input
+          type="text"
+          class="form-control search-input"
+          placeholder="Search issues by summary or description..."
+          [(ngModel)]="searchText"
+          (input)="applyFilters()"
+        />
+        <button class="btn btn-sm btn-clear" *ngIf="searchText" (click)="clearSearch()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <span class="user-greeting">Welcome, {{ user?.name }}</span>
+      <button class="btn btn-outline-light btn-sm ms-3" (click)="logout()">
+        <i class="fas fa-sign-out-alt me-1"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <div class="dashboard-body">
+    <aside class="dashboard-sidebar">
+
+      <!-- Profile Section -->
+      <div class="profile-section">
+        <div class="profile-image-wrapper">
+          <img
+            [src]="user?.profile || 'https://via.placeholder.com/80'"
+            alt="Profile"
+            class="profile-image"
+          />
+        </div>
+
+        <h5 class="profile-name">{{ user?.name }}</h5>
+        <p class="profile-email">{{ user?.email }}</p>
+
+        <div class="profile-stats">
+          <div class="stat-item">
+            <div class="stat-value">{{ projects.length }}</div>
+            <div class="stat-label">Projects</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{{ getTotalIssuesCreated() }}</div>
+            <div class="stat-label">Issues Created</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="sidebar-nav">
+        <button
+          class="nav-item"
+          [class.active]="section === 'dashboard'"
+          (click)="navigateToSection('dashboard')"
+        >
+          <i class="fas fa-th-large me-2"></i> Project Dashboard
+        </button>
+
+        <button
+          class="nav-item"
+          [class.active]="section === 'createProject'"
+          (click)="navigateToSection('createProject')"
+        >
+          <i class="fas fa-folder-plus me-2"></i> Create Project
+        </button>
+
+        <button
+          class="nav-item"
+          [class.active]="section === 'createIssue'"
+          [disabled]="!selectedProject"
+          (click)="navigateToSection('createIssue')"
+        >
+          <i class="fas fa-plus-circle me-2"></i> Create Issue
+        </button>
+      </nav>
+
+      <!-- Projects List -->
+      <div class="projects-section" *ngIf="section === 'dashboard'">
+        <h6 class="section-title">
+          My Projects
+          <span class="badge bg-primary">{{ projects.length }}</span>
+        </h6>
+
+        <div class="projects-list">
+          <div
+            *ngFor="let project of projects"
+            class="project-card"
+            [class.selected]="selectedProject?.projectId === project.projectId"
+            (click)="selectProject(project)"
+          >
+            <div class="project-name">
+              <i class="fas fa-folder me-2"></i>
+              {{ project.projectName }}
+            </div>
+            <div class="project-dates">
+              <small>
+                <i class="far fa-calendar me-1"></i>
+                {{ project.startDate | date:'MMM d, y' }}
+              </small>
+            </div>
+          </div>
+
+          <div *ngIf="projects.length === 0" class="empty-state">
+            <i class="fas fa-folder-open fa-3x mb-3"></i>
+            <p>No projects available</p>
+            <button class="btn btn-primary btn-sm" (click)="navigateToSection('createProject')">
+              <i class="fas fa-plus me-1"></i> Create Project
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+
+      <!-- Dashboard View -->
+      <div *ngIf="section === 'dashboard'" class="dashboard-content">
+        <div *ngIf="!selectedProject" class="empty-state-large">
+          <i class="fas fa-folder-open fa-5x text-muted mb-4"></i>
+          <h3>No Projects Available</h3>
+          <p class="text-muted">Choose a project from the sidebar or create a new one</p>
+          <button class="btn btn-primary mt-3" (click)="navigateToSection('createProject')">
+            <i class="fas fa-plus me-2"></i> Create New Project
+          </button>
+        </div>
+        <div *ngIf="selectedProject" class="project-view">
+
+          <!-- Project Header -->
+          <div class="project-header">
+            <div>
+              <h2 class="project-title">{{ selectedProject.projectName }}</h2>
+              <p class="project-meta">
+                <span class="me-3">
+                  <i class="fas fa-calendar me-1"></i>
+                  {{ selectedProject.startDate | date:'MMM d, y' }} -
+                  {{ selectedProject.endDate | date:'MMM d, y' }}
+                </span>
+              </p>
+            </div>
+
+            <div>
+              <button class="btn btn-primary" (click)="navigateToSection('createIssue')">
+                <i class="fas fa-plus me-2"></i> Create Issue
+              </button>
+            </div>
+          </div>
+          <div class="project-dashboard-card">
+            <div class="project-dashboard-title">PROJECT DASHBOARD</div>
+
+            <div class="row g-3">
+              <div class="col-12 col-lg-6">
+                <label class="form-label">Project Name</label>
+                <select
+                  class="form-select"
+                  [ngModel]="selectedProject"
+                  [compareWith]="compareProject"
+                  (ngModelChange)="selectProject($event)"
+                >
+                  <option *ngFor="let project of projects" [ngValue]="project">
+                    {{ project.projectName }}
+                  </option>
+                </select>
+
+                <div class="row g-2 mt-2">
+                  <div class="col-12 col-md-6">
+                    <label class="form-label">Start Date</label>
+                    <input
+                      class="form-control"
+                      [value]="selectedProject.startDate | date:'MMM d, y'"
+                      readonly
+                    />
+                  </div>
+
+                  <div class="col-12 col-md-6">
+                    <label class="form-label">End Date</label>
+                    <input
+                      class="form-control"
+                      [value]="selectedProject.endDate | date:'MMM d, y'"
+                      readonly
+                    />
+                  </div>
+                </div>
+
+                <div class="mt-2">
+                  <label class="form-label">Filter by Assignee</label>
+                  <select class="form-select" [(ngModel)]="selectedAssignee" (change)="applyFilters()">
+                    <option value="">All Assignees</option>
+                    <option *ngFor="let u of projectAssignees" [value]="u.userId">
+                      {{ u.name }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <label class="form-label">Project Owner Name</label>
+                <input class="form-control" [value]="user?.name || ''" readonly />
+
+                <div class="row g-2 mt-2 align-items-end">
+                  <div class="col-12 col-md-7">
+                    <label class="form-label">Filter by Priority</label>
+                    <select class="form-select" [(ngModel)]="filterPriority" (change)="applyFilters()">
+                      <option value="ALL">All Priorities</option>
+                      <option value="HIGH">High</option>
+                      <option value="MEDIUM">Medium</option>
+                      <option value="LOW">Low</option>
+                    </select>
+                  </div>
+
+                  <div class="col-12 col-md-5">
+                    <button class="btn btn-outline-secondary w-100" (click)="clearFilters()">
+                      <i class="fas fa-redo me-2"></i> Clear Filters
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kanban-board">
+
+            <!-- TO DO Column -->
+            <div class="kanban-column">
+              <div class="column-header todo-header">
+                <div class="column-title">
+                  <i class="fas fa-circle-notch me-2"></i>
+                  <span>To Do</span>
+                </div>
+                <span class="badge bg-light text-dark">{{ todo.length }}</span>
+              </div>
+
+              <div class="column-content">
+                <div
+                  *ngFor="let issue of todo; trackBy: trackByIssueId"
+                  class="issue-card"
+                  (click)="viewIssueDetails(issue)"
+                >
+                  <div class="issue-header">
+                    <span class="issue-id">#{{ issue.id }}</span>
+                    <span class="priority-badge" [ngClass]="getPriorityClass(issue.priority)">
+                      {{ issue.priority }}
+                    </span>
+                  </div>
+
+                  <h6 class="issue-title">{{ issue.summary }}</h6>
+                  <p class="issue-description">{{ issue.description }}</p>
+
+                  <div class="issue-footer">
+                    <div class="assignee-info">
+                      <img
+                        [src]="getAssigneePhoto(issue)"
+                        class="assignee-avatar"
+                        [title]="getAssigneeName(issue)"
+                      />
+                      <span class="assignee-name">{{ getAssigneeName(issue) }}</span>
+                    </div>
+                    <small class="issue-date">
+                      <i class="far fa-calendar me-1"></i>
+                      {{ issue.createdOn | date:'MMM d' }}
+                    </small>
+                  </div>
+                </div>
+
+                <div *ngIf="todo.length === 0" class="empty-column">
+                  <i class="fas fa-check-circle fa-2x mb-2"></i>
+                  <p>No issues</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- IN PROGRESS Column -->
+            <div class="kanban-column">
+              <div class="column-header progress-header">
+                <div class="column-title">
+                  <i class="fas fa-spinner me-2"></i>
+                  <span>In Progress</span>
+                </div>
+                <span class="badge bg-light text-dark">{{ development.length }}</span>
+              </div>
+
+              <div class="column-content">
+                <div
+                  *ngFor="let issue of development; trackBy: trackByIssueId"
+                  class="issue-card"
+                  (click)="viewIssueDetails(issue)"
+                >
+                  <div class="issue-header">
+                    <span class="issue-id">#{{ issue.id }}</span>
+                    <span class="priority-badge" [ngClass]="getPriorityClass(issue.priority)">
+                      {{ issue.priority }}
+                    </span>
+                  </div>
+
+                  <h6 class="issue-title">{{ issue.summary }}</h6>
+                  <p class="issue-description">{{ issue.description }}</p>
+
+                  <div class="issue-footer">
+                    <div class="assignee-info">
+                      <img
+                        [src]="getAssigneePhoto(issue)"
+                        class="assignee-avatar"
+                        [title]="getAssigneeName(issue)"
+                      />
+                      <span class="assignee-name">{{ getAssigneeName(issue) }}</span>
+                    </div>
+                    <small class="issue-date">
+                      <i class="far fa-calendar me-1"></i>
+                      {{ issue.createdOn | date:'MMM d' }}
+                    </small>
+                  </div>
+                </div>
+
+                <div *ngIf="development.length === 0" class="empty-column">
+                  <i class="fas fa-check-circle fa-2x mb-2"></i>
+                  <p>No issues</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- TESTING Column -->
+            <div class="kanban-column">
+              <div class="column-header testing-header">
+                <div class="column-title">
+                  <i class="fas fa-flask me-2"></i>
+                  <span>Testing</span>
+                </div>
+                <span class="badge bg-light text-dark">{{ testing.length }}</span>
+              </div>
+
+              <div class="column-content">
+                <div
+                  *ngFor="let issue of testing; trackBy: trackByIssueId"
+                  class="issue-card"
+                  (click)="viewIssueDetails(issue)"
+                >
+                  <div class="issue-header">
+                    <span class="issue-id">#{{ issue.id }}</span>
+                    <span class="priority-badge" [ngClass]="getPriorityClass(issue.priority)">
+                      {{ issue.priority }}
+                    </span>
+                  </div>
+
+                  <h6 class="issue-title">{{ issue.summary }}</h6>
+                  <p class="issue-description">{{ issue.description }}</p>
+
+                  <div class="issue-footer">
+                    <div class="assignee-info">
+                      <img
+                        [src]="getAssigneePhoto(issue)"
+                        class="assignee-avatar"
+                        [title]="getAssigneeName(issue)"
+                      />
+                      <span class="assignee-name">{{ getAssigneeName(issue) }}</span>
+                    </div>
+                    <small class="issue-date">
+                      <i class="far fa-calendar me-1"></i>
+                      {{ issue.createdOn | date:'MMM d' }}
+                    </small>
+                  </div>
+                </div>
+
+                <div *ngIf="testing.length === 0" class="empty-column">
+                  <i class="fas fa-check-circle fa-2x mb-2"></i>
+                  <p>No issues</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- COMPLETED Column -->
+            <div class="kanban-column">
+              <div class="column-header completed-header">
+                <div class="column-title">
+                  <i class="fas fa-check-circle me-2"></i>
+                  <span>Completed</span>
+                </div>
+                <span class="badge bg-light text-dark">{{ completed.length }}</span>
+              </div>
+
+              <div class="column-content">
+                <div
+                  *ngFor="let issue of completed; trackBy: trackByIssueId"
+                  class="issue-card"
+                  (click)="viewIssueDetails(issue)"
+                >
+                  <div class="issue-header">
+                    <span class="issue-id">#{{ issue.id }}</span>
+                    <span class="priority-badge" [ngClass]="getPriorityClass(issue.priority)">
+                      {{ issue.priority }}
+                    </span>
+                  </div>
+
+                  <h6 class="issue-title">{{ issue.summary }}</h6>
+                  <p class="issue-description">{{ issue.description }}</p>
+
+                  <div class="issue-footer">
+                    <div class="assignee-info">
+                      <img
+                        [src]="getAssigneePhoto(issue)"
+                        class="assignee-avatar"
+                        [title]="getAssigneeName(issue)"
+                      />
+                      <span class="assignee-name">{{ getAssigneeName(issue) }}</span>
+                    </div>
+                    <small class="issue-date">
+                      <i class="far fa-calendar me-1"></i>
+                      {{ issue.createdOn | date:'MMM d' }}
+                    </small>
+                  </div>
+                </div>
+
+                <div *ngIf="completed.length === 0" class="empty-column">
+                  <i class="fas fa-check-circle fa-2x mb-2"></i>
+                  <p>No issues</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Create Project View -->
+      <div *ngIf="section === 'createProject'" class="form-view">
+        <button class="btn btn-secondary mb-4" (click)="navigateToSection('dashboard')">
+          <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </button>
+        <app-create-project (projectCreated)="onProjectCreated()"></app-create-project>
+      </div>
+
+      <!-- Create Issue View -->
+      <div *ngIf="section === 'createIssue'" class="form-view">
+        <button class="btn btn-secondary mb-4" (click)="navigateToSection('dashboard')">
+          <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </button>
+        <app-create-issue (issueCreated)="onIssueCreated()"></app-create-issue>
+      </div>
+
+    </main>
+  </div>
+</div>

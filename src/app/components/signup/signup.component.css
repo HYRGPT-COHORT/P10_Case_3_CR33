@@ -1,0 +1,14 @@
+.app-header{
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+
+  color: #fff;
+  background-image: linear-gradient(90deg, #5D79ED 0%, #6C64C4 55%, #7B4F9E 100%);
+}
+
+.page-content{
+  background: #fff; 
+  min-height: calc(100vh - 64px);
+}

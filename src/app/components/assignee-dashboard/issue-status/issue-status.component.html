@@ -1,0 +1,204 @@
+<div class="issue-status-container">
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p>Loading issue details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger">
+    <i class="fas fa-exclamation-circle"></i>
+    {{ errorMessage }}
+    <button class="btn-back" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </button>
+  </div>
+
+  <!-- Issue Status Details -->
+  <div *ngIf="!isLoading && !errorMessage && issue" class="status-wrapper">
+    <!-- Header -->
+    <div class="status-header">
+      <button class="btn-back" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </button>
+      <h1 class="page-title">Issue Status Management</h1>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="alert alert-success">
+      <i class="fas fa-check-circle"></i>
+      {{ successMessage }}
+    </div>
+
+    <!-- Main Content -->
+    <div class="status-content">
+      <!-- Left Column - Issue Information -->
+      <div class="status-card main-info">
+        <!-- Issue ID and Type -->
+        <div class="card-header">
+          <div class="issue-id-section">
+            <span class="issue-id-badge">#{{ issue.id }}</span>
+            <span class="issue-type">
+              {{ getTypeIcon(issue.type) }} {{ issue.type }}
+            </span>
+          </div>
+          <span class="issue-priority" [ngClass]="getPriorityClass(issue.priority)">
+            {{ getPriorityIcon(issue.priority) }} {{ issue.priority }}
+          </span>
+        </div>
+
+        <!-- Issue Title -->
+        <h2 class="issue-title">{{ issue.summary }}</h2>
+
+        <!-- Issue Description -->
+        <div class="section">
+          <h3 class="section-title">
+            <i class="fas fa-align-left"></i> Description
+          </h3>
+          <p class="issue-description">
+            {{ issue.description || 'No description provided' }}
+          </p>
+        </div>
+
+        <!-- Status Update Section -->
+        <div class="section status-section">
+          <h3 class="section-title">
+            <i class="fas fa-tasks"></i> Update Status
+          </h3>
+          <div class="status-update-wrapper">
+            <div class="current-status">
+              <label>Current Status:</label>
+              <span class="status-badge" [ngClass]="getStatusClass(originalStatus)">
+                {{ originalStatus }}
+              </span>
+            </div>
+            <div class="status-dropdown">
+              <label for="statusSelect">Change Status:</label>
+              <select 
+                id="statusSelect"
+                class="form-select"
+                [(ngModel)]="selectedStatus"
+                (change)="onStatusChange()"
+                [disabled]="isSaving"
+              >
+                <option *ngFor="let status of statusOptions" [value]="status">
+                  {{ status }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <button 
+            class="btn-save"
+            [disabled]="!isSaveEnabled()"
+            (click)="saveUpdates()"
+          >
+            <i class="fas fa-save"></i>
+            <span *ngIf="!isSaving">Save Updates</span>
+            <span *ngIf="isSaving">
+              <span class="spinner-border spinner-border-sm" role="status"></span>
+              Saving...
+            </span>
+          </button>
+        </div>
+
+        <!-- Additional Details -->
+        <div class="section">
+          <h3 class="section-title">
+            <i class="fas fa-info-circle"></i> Additional Information
+          </h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <label><i class="fas fa-calendar-plus"></i> Created Date:</label>
+              <span>{{ formatDate(issue.createdOn) }}</span>
+            </div>
+            <div class="info-item">
+              <label><i class="fas fa-calendar-check"></i> Updated Date:</label>
+              <span>{{ formatDate(issue.lastUpdated) }}</span>
+            </div>
+            <div class="info-item" *ngIf="issue.storyPoint">
+              <label><i class="fas fa-chart-line"></i> Story Points:</label>
+              <span class="story-points">{{ issue.storyPoint }}</span>
+            </div>
+            <div class="info-item" *ngIf="issue.sprint">
+              <label><i class="fas fa-running"></i> Sprint:</label>
+              <span>{{ issue.sprint }}</span>
+            </div>
+            <div class="info-item" *ngIf="issue.tags">
+              <label><i class="fas fa-tags"></i> Tags:</label>
+              <div class="tags-container">
+                <span class="tag" *ngFor="let tag of issue.tags.split(',')">
+                  {{ tag.trim() }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - People & Project -->
+      <div class="sidebar-info">
+        <!-- Project Card -->
+        <div class="status-card project-card" *ngIf="project">
+          <h3 class="card-title">
+            <i class="fas fa-folder"></i> Project
+          </h3>
+          <div class="project-info">
+            <div class="project-name">{{ project.projectName }}</div>
+            <div class="project-meta" *ngIf="project.description">
+              <small>{{ project.description }}</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assignee Card -->
+        <div class="status-card people-card">
+          <h3 class="card-title">
+            <i class="fas fa-user"></i> Assignee
+          </h3>
+          <div class="person-info" *ngIf="assigneeUser">
+            <div class="person-avatar">
+              {{ getUserInitials(assigneeUser) }}
+            </div>
+            <div class="person-details">
+              <div class="person-name">{{ assigneeUser.name }}</div>
+              <div class="person-email">{{ assigneeUser.email }}</div>
+              <div class="person-role">{{ assigneeUser.role }}</div>
+            </div>
+          </div>
+          <div class="person-info" *ngIf="!assigneeUser">
+            <div class="person-avatar">?</div>
+            <div class="person-details">
+              <div class="person-name">Unassigned</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Creator Card -->
+        <div class="status-card people-card">
+          <h3 class="card-title">
+            <i class="fas fa-user-plus"></i> Created By
+          </h3>
+          <div class="person-info" *ngIf="creatorUser">
+            <div class="person-avatar creator-avatar">
+              {{ getUserInitials(creatorUser) }}
+            </div>
+            <div class="person-details">
+              <div class="person-name">{{ creatorUser.name }}</div>
+              <div class="person-email">{{ creatorUser.email }}</div>
+              <div class="person-role">{{ creatorUser.role }}</div>
+            </div>
+          </div>
+          <div class="person-info" *ngIf="!creatorUser">
+            <div class="person-avatar creator-avatar">?</div>
+            <div class="person-details">
+              <div class="person-name">Unknown</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

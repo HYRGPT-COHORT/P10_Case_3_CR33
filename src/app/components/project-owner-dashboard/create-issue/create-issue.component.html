@@ -1,0 +1,313 @@
+<div class="form-container">
+  <div class="form-wrapper">
+    <h2 class="form-title">Create New Issue</h2>
+
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="alert alert-success">
+      <span class="success-icon">✓</span>
+      <span>{{ successMessage }}</span>
+    </div>
+
+    <!-- Server Error Message -->
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <span class="error-icon">⚠️</span>
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <form [formGroup]="issueForm" (ngSubmit)="onSubmit()" class="issue-form">
+      
+      <!-- Summary Field -->
+      <div class="form-group">
+        <label for="summary" class="form-label">
+          Summary <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          id="summary"
+          formControlName="summary"
+          class="form-control"
+          [class.input-error]="hasAnyError('summary')"
+          placeholder="Enter issue summary"
+          maxlength="150"
+        />
+        <!-- Validation Messages -->
+        <div class="error-messages">
+          <small *ngIf="hasError('summary', 'required')" class="error-text">
+            Summary is required
+          </small>
+          <small *ngIf="hasError('summary', 'maxlength')" class="error-text">
+            Summary cannot exceed 150 characters
+          </small>
+          <small *ngIf="hasError('summary', 'invalidSummary')" class="error-text">
+            Only alphanumeric characters and special characters (-, /, |, .) are allowed
+          </small>
+        </div>
+        <!-- Character Counter -->
+        <small class="char-counter">
+          {{ summary?.value?.length || 0 }} / 150
+        </small>
+      </div>
+
+      <!-- Type and Priority Row -->
+      <div class="form-row">
+        <!-- Type Field -->
+        <div class="form-group form-group-half">
+          <label for="type" class="form-label">
+            Type <span class="required">*</span>
+          </label>
+          <select
+            id="type"
+            formControlName="type"
+            class="form-control"
+            [class.input-error]="hasError('type', 'required')"
+          >
+            <option value="">Select type</option>
+            <option *ngFor="let type of issueTypes" [value]="type.value">
+              {{ type.label }}
+            </option>
+          </select>
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('type', 'required')" class="error-text">
+              Type is required
+            </small>
+          </div>
+        </div>
+
+        <!-- Priority Field -->
+        <div class="form-group form-group-half">
+          <label for="priority" class="form-label">
+            Priority <span class="required">*</span>
+          </label>
+          <select
+            id="priority"
+            formControlName="priority"
+            class="form-control"
+            [class.input-error]="hasError('priority', 'required')"
+          >
+            <option value="">Select priority</option>
+            <option *ngFor="let priority of priorities" [value]="priority.value">
+              {{ priority.label }}
+            </option>
+          </select>
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('priority', 'required')" class="error-text">
+              Priority is required
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Row -->
+      <div class="form-row">
+        <!-- Status Field -->
+        <div class="form-group form-group-half">
+          <label for="status" class="form-label">
+            Status <span class="required">*</span>
+          </label>
+          <select
+            id="status"
+            formControlName="status"
+            class="form-control"
+            [class.input-error]="hasError('status', 'required')"
+          >
+            <option value="">Select status</option>
+            <option *ngFor="let status of statuses" [value]="status.value">
+              {{ status.label }}
+            </option>
+          </select>
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('status', 'required')" class="error-text">
+              Status is required
+            </small>
+          </div>
+        </div>
+        
+        <!-- Empty column to maintain layout -->
+        <div class="form-group form-group-half">
+          <!-- Intentionally empty for layout -->
+        </div>
+      </div>
+
+      <!-- Project and Assignee Row -->
+      <div class="form-row">
+        <!-- Project Field -->
+        <div class="form-group form-group-half">
+          <label for="project" class="form-label">
+            Project <span class="required">*</span>
+          </label>
+          <select
+            id="project"
+            formControlName="project"
+            class="form-control"
+            [class.input-error]="hasError('project', 'required')"
+          >
+            <option value="">Select project</option>
+            <option *ngFor="let project of projects" [value]="project.projectId">
+              {{ project.projectName }}
+            </option>
+          </select>
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('project', 'required')" class="error-text">
+              Project is required
+            </small>
+          </div>
+        </div>
+
+        <!-- Assignee Field -->
+        <div class="form-group form-group-half">
+          <label for="assignee" class="form-label">
+            Assignee <span class="required">*</span>
+          </label>
+          <select
+            id="assignee"
+            formControlName="assignee"
+            class="form-control"
+            [class.input-error]="hasError('assignee', 'required')"
+          >
+            <option value="">Select assignee</option>
+            <option *ngFor="let assignee of assignees" [value]="assignee.userId">
+              {{ assignee.name }}
+            </option>
+          </select>
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('assignee', 'required')" class="error-text">
+              Assignee is required
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description Field -->
+      <div class="form-group">
+        <label for="description" class="form-label">
+          Description <span class="optional-text">(Optional)</span>
+        </label>
+        <textarea
+          id="description"
+          formControlName="description"
+          class="form-control textarea-control"
+          [class.input-error]="hasError('description', 'maxlength')"
+          placeholder="Enter issue description"
+          rows="4"
+          maxlength="500"
+        ></textarea>
+        <!-- Validation Messages -->
+        <div class="error-messages">
+          <small *ngIf="hasError('description', 'maxlength')" class="error-text">
+            Description cannot exceed 500 characters
+          </small>
+        </div>
+        <!-- Character Counter -->
+        <small class="char-counter">
+          {{ description?.value?.length || 0 }} / 500
+        </small>
+      </div>
+
+      <!-- Tags, Story Point, and Sprint Row -->
+      <div class="form-row-three">
+        <!-- Tags Field -->
+        <div class="form-group form-group-third">
+          <label for="tags" class="form-label">
+            Tags <span class="optional-text">(Optional)</span>
+          </label>
+          <input
+            type="text"
+            id="tags"
+            formControlName="tags"
+            class="form-control"
+            [class.input-error]="hasError('tags', 'maxlength')"
+            placeholder="e.g., frontend, api"
+            maxlength="100"
+          />
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('tags', 'maxlength')" class="error-text">
+              Tags cannot exceed 100 characters
+            </small>
+          </div>
+          <small class="char-counter">
+            {{ tags?.value?.length || 0 }} / 100
+          </small>
+        </div>
+
+        <!-- Story Point Field -->
+        <div class="form-group form-group-third">
+          <label for="storyPoint" class="form-label">
+            Story Point <span class="optional-text">(Prime Numbers)</span>
+          </label>
+          <input
+            type="number"
+            id="storyPoint"
+            formControlName="storyPoint"
+            class="form-control"
+            [class.input-error]="hasError('storyPoint', 'notPrimeNumber')"
+            placeholder="e.g., 2, 3, 5, 7"
+            min="1"
+          />
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('storyPoint', 'notPrimeNumber')" class="error-text">
+              Must be a prime number (2, 3, 5, 7, 11, 13...)
+            </small>
+          </div>
+          <small class="hint-text">
+            Enter a prime number
+          </small>
+        </div>
+
+        <!-- Sprint Field -->
+        <div class="form-group form-group-third">
+          <label for="sprint" class="form-label">
+            Sprint <span class="optional-text">(Optional)</span>
+          </label>
+          <input
+            type="number"
+            id="sprint"
+            formControlName="sprint"
+            class="form-control"
+            [class.input-error]="hasError('sprint', 'pattern')"
+            placeholder="e.g., 1, 2, 3"
+            min="1"
+          />
+          <!-- Validation Messages -->
+          <div class="error-messages">
+            <small *ngIf="hasError('sprint', 'pattern')" class="error-text">
+              Must be a positive number
+            </small>
+          </div>
+          <small class="hint-text">
+            Enter sprint number
+          </small>
+        </div>
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="onReset()"
+          [disabled]="isSubmitting"
+        >
+          Reset
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="!issueForm.valid || isSubmitting"
+        >
+          <span *ngIf="!isSubmitting">Create Issue</span>
+          <span *ngIf="isSubmitting" class="loading-text">
+            <span class="spinner"></span>
+            Creating...
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
